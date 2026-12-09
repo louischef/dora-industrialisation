@@ -1,0 +1,360 @@
+{
+  "run_id": "run_20261208T001305Z",
+  "status": "SUCCESS_WITH_WARNINGS",
+  "started_at": "2026-12-08T00:13:05Z",
+  "ended_at": "2026-12-08T00:13:40Z",
+  "duration_s": 35.2,
+  "spark_app_id": "local-1796688785280",
+  "base_path": "/tmp/testlake",
+  "months": [
+    "2026-01"
+  ],
+  "metrics": {
+    "months": [
+      "2026-01"
+    ],
+    "partitions_read": 2,
+    "first_date": "2026-01-14",
+    "last_date": "2026-01-15",
+    "input_events": 4011,
+    "valid_events": 4001,
+    "rejected_events": 10,
+    "reject_ratio": 0.002493,
+    "reject_breakdown": {
+      "R06_DATE_INCOHERENT": 2,
+      "R03_BAD_TYPE:response_time_ms": 1,
+      "R03_BAD_TYPE:event_ts": 2,
+      "R04_OUT_OF_DOMAIN:status_code": 1,
+      "R02_MISSING:app_id": 1,
+      "R05_UNKNOWN_APP": 2,
+      "R04_OUT_OF_DOMAIN:response_time_ms": 1,
+      "R07_DUPLICATE_EVENT_ID": 1,
+      "R04_OUT_OF_DOMAIN:severity": 1,
+      "R02_MISSING:response_time_ms": 1,
+      "R02_MISSING:environment": 1,
+      "R03_BAD_TYPE:event_date": 1,
+      "R03_BAD_TYPE:event_hour": 1,
+      "R02_MISSING:status_code": 1,
+      "R01_MALFORMED_ROW": 1,
+      "R02_MISSING:severity": 1,
+      "R02_MISSING:request_id": 1
+    },
+    "events_per_day_min": 2000,
+    "events_per_day_max": 2011,
+    "warning_events": 1879,
+    "warning_breakdown": {
+      "W01_TEAM_MISMATCH": 1,
+      "W02_UNKNOWN_DEPLOYMENT": 0,
+      "W03_BUILD_MISMATCH": 0,
+      "W04_EVENT_BEFORE_DEPLOY": 1645,
+      "W05_ERROR_WITHOUT_CODE": 392,
+      "W06_SLA_FLAG_MISMATCH": 0,
+      "W07_SERVICE_MISMATCH": 0
+    },
+    "incidents": 0,
+    "incidents_by_type": {},
+    "hbase_hot_window": {
+      "start": "2026-01-09",
+      "end": "2026-01-15"
+    },
+    "hbase_rows": {
+      "incidents": 0,
+      "app_status": 24,
+      "app_events": 1163,
+      "request_index": 1163
+    }
+  },
+  "step_timings_s": {
+    "lecture": 8.3,
+    "controles_qualite": 5.1,
+    "ecriture_rejets": 1.8,
+    "enrichissement": 3.0,
+    "ecriture_events": 1.0,
+    "indicateurs": 5.9,
+    "incidents": 3.9,
+    "staging_hbase": 6.2
+  },
+  "quality_checks": [
+    {
+      "check_id": "C04_REF_APPLICATIONS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_TEAMS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 6,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=6, cles_distinctes=6, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_TEAM_BUDGETS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 6,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=6, cles_distinctes=6, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_SERVICES",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_SLA_CONTRACTS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_DEPLOYMENTS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 48,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=48, cles_distinctes=48, cles_nulles=0"
+    },
+    {
+      "check_id": "R01_MALFORMED_ROW",
+      "check_type": "REJECT",
+      "failed_count": 1,
+      "checked_count": 4011,
+      "failed_ratio": 0.000249,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R02_MISSING",
+      "check_type": "REJECT",
+      "failed_count": 2,
+      "checked_count": 4011,
+      "failed_ratio": 0.000499,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R03_BAD_TYPE",
+      "check_type": "REJECT",
+      "failed_count": 3,
+      "checked_count": 4011,
+      "failed_ratio": 0.000748,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R04_OUT_OF_DOMAIN",
+      "check_type": "REJECT",
+      "failed_count": 3,
+      "checked_count": 4011,
+      "failed_ratio": 0.000748,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R05_UNKNOWN_APP",
+      "check_type": "REJECT",
+      "failed_count": 2,
+      "checked_count": 4011,
+      "failed_ratio": 0.000499,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R06_DATE_INCOHERENT",
+      "check_type": "REJECT",
+      "failed_count": 2,
+      "checked_count": 4011,
+      "failed_ratio": 0.000499,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "R07_DUPLICATE_EVENT_ID",
+      "check_type": "REJECT",
+      "failed_count": 1,
+      "checked_count": 4011,
+      "failed_ratio": 0.000249,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "C01_RECONCILIATION",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 4011,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C06_QUALITY_GATE",
+      "check_type": "CONTROL",
+      "failed_count": 10,
+      "checked_count": 4011,
+      "failed_ratio": 0.002493,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C03_DAILY_VOLUME",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 2,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C02_UNIQUE_EVENT_ID",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 4001,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W01_TEAM_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 1,
+      "checked_count": 4001,
+      "failed_ratio": 0.00025,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "W02_UNKNOWN_DEPLOYMENT",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 4001,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W03_BUILD_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 4001,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W04_EVENT_BEFORE_DEPLOY",
+      "check_type": "WARNING",
+      "failed_count": 1645,
+      "checked_count": 4001,
+      "failed_ratio": 0.411147,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "W05_ERROR_WITHOUT_CODE",
+      "check_type": "WARNING",
+      "failed_count": 392,
+      "checked_count": 4001,
+      "failed_ratio": 0.097976,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "W06_SLA_FLAG_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 4001,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W07_SERVICE_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 4001,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C05_BUDGET_COVERAGE",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "annees_sans_budget=[]"
+    }
+  ],
+  "outputs": {
+    "rejected_events": {
+      "path": "/tmp/testlake/audit/rejected_events",
+      "files": 7,
+      "bytes": 81411,
+      "partitions": 1
+    },
+    "events": {
+      "path": "/tmp/testlake/processed/events",
+      "files": 2,
+      "bytes": 406124,
+      "partitions": 2
+    },
+    "app_daily_metrics": {
+      "path": "/tmp/testlake/processed/app_daily_metrics",
+      "files": 1,
+      "bytes": 12930,
+      "partitions": 1
+    },
+    "team_daily_metrics": {
+      "path": "/tmp/testlake/processed/team_daily_metrics",
+      "files": 1,
+      "bytes": 10046,
+      "partitions": 1
+    },
+    "incidents": {
+      "path": "/tmp/testlake/processed/incidents",
+      "files": 0,
+      "bytes": 0,
+      "partitions": 0
+    },
+    "hbase_staging/incidents": {
+      "path": "/tmp/testlake/processed/hbase_staging/incidents",
+      "files": 1,
+      "bytes": 0,
+      "partitions": 1
+    },
+    "hbase_staging/app_status": {
+      "path": "/tmp/testlake/processed/hbase_staging/app_status",
+      "files": 1,
+      "bytes": 4282,
+      "partitions": 1
+    },
+    "hbase_staging/app_events": {
+      "path": "/tmp/testlake/processed/hbase_staging/app_events",
+      "files": 1,
+      "bytes": 335164,
+      "partitions": 1
+    },
+    "hbase_staging/request_index": {
+      "path": "/tmp/testlake/processed/hbase_staging/request_index",
+      "files": 1,
+      "bytes": 240718,
+      "partitions": 1
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# Accès rapides HBase (démo). __NS__ remplacé par le namespace (ex. dora_hadoop).
+# Lancement : sed 's/__NS__/dora_hadoop/g' 02_requetes_demo.hbase | hbase shell -n
+# Les clés ci-dessous existent avec le jeu de données Docker fourni.
+
+# --- Cas 1 : retrouver un incident par son identifiant (get = 1 lecture)
+get '__NS__:incidents', 'INC-20260214-13-payment-api-ERROR_BURST'
+
+# --- Cas 1 bis : incidents d'une journée (la clé commence par la date)
+scan '__NS__:incidents', { ROWPREFIXFILTER => 'INC-20260222', COLUMNS => ['d:incident_type', 'd:severity', 'd:app_id', 'd:metric_value'] }
+
+# --- Cas 2 : dernier statut connu d'une application
+get '__NS__:app_status', 'payment-api'
+#     ... et son historique sur 7 jours (1 version HBase par jour)
+get '__NS__:app_status', 'payment-api', { COLUMN => ['s:event_date', 's:health', 's:server_error_rate'], VERSIONS => 7 }
+
+# --- Cas 3 : événements d'une application sur une période courte
+#     (de 06:00 à 06:59 le 28/02 : la plage de clés est contiguë)
+scan '__NS__:app_events', { STARTROW => 'payment-api#2026022806', STOPROW => 'payment-api#2026022807', COLUMNS => ['e:status_code', 'e:severity', 'e:response_time_ms', 'e:error_code'] }
+
+# --- Cas 4 : retrouver une requête par request_id
+#     RowKey = 2 derniers chiffres du request_id + '#' + request_id
+get '__NS__:request_index', '61#req-20260228-00002061'
+#     puis l'événement complet grâce au pointeur r:app_events_rowkey
+get '__NS__:app_events', 'payment-api#20260228222324#req-20260228-00002061'
+
+# --- Cas 5 : dépassements SLA les plus récents d'une application
+#     scan inversé (du plus récent au plus ancien) + filtre sur la colonne
+scan '__NS__:app_events', { STARTROW => 'payment-api#20260228~', STOPROW => 'payment-api#20260227', REVERSED => true, LIMIT => 10, COLUMNS => ['e:event_ts', 'e:response_time_ms', 'e:sla_ms', 'e:is_sla_breach'], FILTER => "SingleColumnValueFilter('e', 'is_sla_breach', =, 'binary:true', true, true)" }
+
+# --- Volumétrie : HBase ne contient qu'une petite partie des données
+count '__NS__:incidents'
+count '__NS__:app_status'
+count '__NS__:app_events', INTERVAL => 5000
+count '__NS__:request_index', INTERVAL => 5000

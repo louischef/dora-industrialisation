@@ -1,0 +1,45 @@
+# Modèle HBase du projet DORA. __NS__ est remplacé par le script de chargement
+# (ex. dora_hadoop). Exécution manuelle : sed 's/__NS__/dora_hadoop/g' 01_create_tables.hbase | hbase shell -n
+
+create_namespace '__NS__' rescue nil
+
+# Recréation propre (les tables ne contiennent que des données dérivées,
+# rechargeables à tout moment depuis processed/hbase_staging)
+['incidents', 'app_status', 'app_events', 'request_index'].each do |t|
+  name = "__NS__:#{t}"
+  begin
+    disable name
+    drop name
+  rescue
+    # table absente au premier lancement
+  end
+end
+
+# 1) Incidents : accès direct par identifiant (get)
+#    d = description de l'incident, l = liens vers HDFS/Hive (lus plus rarement)
+create '__NS__:incidents',
+  { NAME => 'd', VERSIONS => 1, COMPRESSION => 'NONE' },
+  { NAME => 'l', VERSIONS => 1, COMPRESSION => 'NONE' }
+
+# 2) Statut applicatif : 1 ligne par application, 1 version par jour.
+#    VERSIONS => 31 : un get renvoie le dernier statut, VERSIONS => 7 l'historique.
+create '__NS__:app_status',
+  { NAME => 's', VERSIONS => 31, COMPRESSION => 'NONE' }
+
+# 3) Événements à investiguer, fenêtre chaude. RowKey app_id#yyyyMMddHHmmss#request_id.
+#    Pré-découpage sur les préfixes d'application : les écritures se répartissent
+#    sur plusieurs régions au lieu d'aller toutes dans la même.
+#    TTL 30 jours : HBase purge seul les cellules anciennes (fenêtre chaude).
+create '__NS__:app_events',
+  { NAME => 'e', VERSIONS => 1, TTL => 2592000, COMPRESSION => 'NONE' },
+  { NAME => 'l', VERSIONS => 1, TTL => 2592000, COMPRESSION => 'NONE' },
+  SPLITS => ['c', 'f', 'm', 'p', 't']
+
+# 4) Index request_id -> événement. RowKey <2 derniers chiffres>#request_id
+#    (salage déterministe : réparti sur 100 préfixes, retrouvable sans scan).
+create '__NS__:request_index',
+  { NAME => 'r', VERSIONS => 1, TTL => 2592000, COMPRESSION => 'NONE' },
+  SPLITS => ['20', '40', '60', '80']
+
+list_namespace_tables '__NS__'
+describe '__NS__:app_events'

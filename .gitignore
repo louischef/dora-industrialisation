@@ -1,0 +1,10 @@
+logs/
+spark/dora_pipeline.zip
+__pycache__/
+*.pyc
+metastore_db/
+spark-warehouse/
+derby.log
+datalake/
+.idea/
+.vscode/

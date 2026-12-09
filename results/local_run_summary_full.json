@@ -1,0 +1,350 @@
+{
+  "run_id": "run_20261208T002250Z",
+  "status": "SUCCESS_WITH_WARNINGS",
+  "started_at": "2026-12-08T00:22:50Z",
+  "ended_at": "2026-12-08T00:24:41Z",
+  "duration_s": 111.7,
+  "spark_app_id": "local-1796689369748",
+  "base_path": "/user/hadoop/datalake",
+  "months": [
+    "2025-12",
+    "2026-01",
+    "2026-02"
+  ],
+  "metrics": {
+    "months": [
+      "2025-12",
+      "2026-01",
+      "2026-02"
+    ],
+    "partitions_read": 90,
+    "first_date": "2025-12-01",
+    "last_date": "2026-02-28",
+    "input_events": 900000,
+    "valid_events": 900000,
+    "rejected_events": 0,
+    "reject_ratio": 0.0,
+    "reject_breakdown": {},
+    "events_per_day_min": 10000,
+    "events_per_day_max": 10000,
+    "warning_events": 475516,
+    "warning_breakdown": {
+      "W01_TEAM_MISMATCH": 0,
+      "W02_UNKNOWN_DEPLOYMENT": 0,
+      "W03_BUILD_MISMATCH": 0,
+      "W04_EVENT_BEFORE_DEPLOY": 428554,
+      "W05_ERROR_WITHOUT_CODE": 89761,
+      "W06_SLA_FLAG_MISMATCH": 0,
+      "W07_SERVICE_MISMATCH": 0
+    },
+    "incidents": 334,
+    "incidents_by_type": {
+      "ERROR_BURST": 156,
+      "SLA_DEGRADATION": 156,
+      "DEPENDENCY_OUTAGE": 22
+    },
+    "hbase_hot_window": {
+      "start": "2026-02-22",
+      "end": "2026-02-28"
+    },
+    "hbase_rows": {
+      "incidents": 334,
+      "app_status": 84,
+      "app_events": 20427,
+      "request_index": 20427
+    }
+  },
+  "step_timings_s": {
+    "lecture": 8.9,
+    "controles_qualite": 34.0,
+    "ecriture_rejets": 2.2,
+    "enrichissement": 20.0,
+    "ecriture_events": 15.4,
+    "indicateurs": 15.1,
+    "incidents": 10.5,
+    "staging_hbase": 5.6
+  },
+  "quality_checks": [
+    {
+      "check_id": "C04_REF_APPLICATIONS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_TEAMS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 6,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=6, cles_distinctes=6, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_TEAM_BUDGETS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 6,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=6, cles_distinctes=6, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_SERVICES",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_SLA_CONTRACTS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 12,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=12, cles_distinctes=12, cles_nulles=0"
+    },
+    {
+      "check_id": "C04_REF_DEPLOYMENTS",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 48,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": "lignes=48, cles_distinctes=48, cles_nulles=0"
+    },
+    {
+      "check_id": "R01_MALFORMED_ROW",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R02_MISSING",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R03_BAD_TYPE",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R04_OUT_OF_DOMAIN",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R05_UNKNOWN_APP",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R06_DATE_INCOHERENT",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "R07_DUPLICATE_EVENT_ID",
+      "check_type": "REJECT",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C01_RECONCILIATION",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C06_QUALITY_GATE",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C03_DAILY_VOLUME",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 90,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C02_UNIQUE_EVENT_ID",
+      "check_type": "CONTROL",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W01_TEAM_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W02_UNKNOWN_DEPLOYMENT",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W03_BUILD_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W04_EVENT_BEFORE_DEPLOY",
+      "check_type": "WARNING",
+      "failed_count": 428554,
+      "checked_count": 900000,
+      "failed_ratio": 0.476171,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "W05_ERROR_WITHOUT_CODE",
+      "check_type": "WARNING",
+      "failed_count": 89761,
+      "checked_count": 900000,
+      "failed_ratio": 0.099734,
+      "status": "WARN",
+      "details": ""
+    },
+    {
+      "check_id": "W06_SLA_FLAG_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "W07_SERVICE_MISMATCH",
+      "check_type": "WARNING",
+      "failed_count": 0,
+      "checked_count": 900000,
+      "failed_ratio": 0.0,
+      "status": "OK",
+      "details": ""
+    },
+    {
+      "check_id": "C05_BUDGET_COVERAGE",
+      "check_type": "CONTROL",
+      "failed_count": 186,
+      "checked_count": 540,
+      "failed_ratio": 0.344444,
+      "status": "WARN",
+      "details": "annees_sans_budget=[2025]"
+    }
+  ],
+  "outputs": {
+    "rejected_events": {
+      "path": "/user/hadoop/datalake/audit/rejected_events",
+      "files": 0,
+      "bytes": 0,
+      "partitions": 0
+    },
+    "events": {
+      "path": "/user/hadoop/datalake/processed/events",
+      "files": 90,
+      "bytes": 82729831,
+      "partitions": 90
+    },
+    "app_daily_metrics": {
+      "path": "/user/hadoop/datalake/processed/app_daily_metrics",
+      "files": 3,
+      "bytes": 159362,
+      "partitions": 3
+    },
+    "team_daily_metrics": {
+      "path": "/user/hadoop/datalake/processed/team_daily_metrics",
+      "files": 3,
+      "bytes": 61513,
+      "partitions": 3
+    },
+    "incidents": {
+      "path": "/user/hadoop/datalake/processed/incidents",
+      "files": 3,
+      "bytes": 49670,
+      "partitions": 3
+    },
+    "hbase_staging/incidents": {
+      "path": "/user/hadoop/datalake/processed/hbase_staging/incidents",
+      "files": 1,
+      "bytes": 147688,
+      "partitions": 1
+    },
+    "hbase_staging/app_status": {
+      "path": "/user/hadoop/datalake/processed/hbase_staging/app_status",
+      "files": 1,
+      "bytes": 15007,
+      "partitions": 1
+    },
+    "hbase_staging/app_events": {
+      "path": "/user/hadoop/datalake/processed/hbase_staging/app_events",
+      "files": 1,
+      "bytes": 5893952,
+      "partitions": 1
+    },
+    "hbase_staging/request_index": {
+      "path": "/user/hadoop/datalake/processed/hbase_staging/request_index",
+      "files": 1,
+      "bytes": 4232027,
+      "partitions": 1
+    }
+  }
+}
