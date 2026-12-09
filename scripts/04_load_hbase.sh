@@ -36,23 +36,24 @@ load_shell() {
         v = $i; gsub(q, "", v)
         printf "put %s%s%s, %s%s%s, %s%s%s, %s%s%s%s\n", q, t, q, q, row, q, q, c[i], q, q, v, q, (ts != "" ? ", " ts : "")
       }
-    }' | hbase_shell > "${LOG_DIR}/hbase_shell_${table}.log"
+    }' | hbase_shell > "${LOG_DIR}/hbase_shell_${table}.log" || true
 }
 
 for table in "${TABLES[@]}"; do
   staging="${BASE_PATH}/processed/hbase_staging/${table}"
   columns=$(hdfs dfs -cat "${staging}/_importtsv_columns.txt" | tr -d '\n')
-  expected=$(hdfs dfs -cat "${staging}/part-*" | wc -l)
+  # lignes HBase attendues = clés distinctes (app_status a 7 versions par clé)
+  expected=$(hdfs dfs -cat "${staging}/part-*" | cut -f1 | sort -u | wc -l)
   log "Chargement ${HBASE_NS}:${table} (${expected} lignes, mode ${HBASE_LOAD_MODE})"
   if [[ "${HBASE_LOAD_MODE}" == "importtsv" ]]; then
     if ! load_importtsv "${table}" "${staging}" "${columns}"; then
       log "  ImportTsv en échec (voir logs/hbase_importtsv_${table}.log) : bascule en mode shell, limité à ${SHELL_LIMIT} lignes"
       load_shell "${table}" "${staging}" "${columns}"
-      expected=$(( expected < SHELL_LIMIT ? expected : SHELL_LIMIT ))
+      expected=$(hdfs dfs -cat "${staging}/part-*" | head -n "${SHELL_LIMIT}" | cut -f1 | sort -u | wc -l || true)
     fi
   else
     load_shell "${table}" "${staging}" "${columns}"
-    expected=$(( expected < SHELL_LIMIT ? expected : SHELL_LIMIT ))
+    expected=$(hdfs dfs -cat "${staging}/part-*" | head -n "${SHELL_LIMIT}" | cut -f1 | sort -u | wc -l || true)
   fi
   observed=$(echo "count '__NS__:${table}', INTERVAL => 100000" | hbase_shell | { grep -oE '^[0-9]+ row' || true; } | grep -oE '^[0-9]+' | tail -1 || true)
   record_check "hbase_row_count" "${table}" "${expected}" "${observed:-0}" "lignes TSV vs count HBase"

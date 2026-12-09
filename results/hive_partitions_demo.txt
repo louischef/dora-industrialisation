@@ -1,0 +1,302 @@
+Connecting to jdbc:hive2://localhost:10000/default;auth=noSasl
+Connected to: Apache Hive (version 4.0.1)
+Driver: Hive JDBC (version 2.3.9)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+0: jdbc:hive2://localhost:10000/default> -- =====================================================================
+0: jdbc:hive2://localhost:10000/default> -- D??monstration : requ??te filtr??e par partition vs requ??te non filtr??e.
+0: jdbc:hive2://localhost:10000/default> -- Variables : --hivevar DB=dora_hadoop --hivevar DAY=2026-01-15 --hivevar Y=20 26 --hivevar M=01 --hivevar D=15
+0: jdbc:hive2://localhost:10000/default> --
+0: jdbc:hive2://localhost:10000/default> -- EXPLAIN DEPENDENCY liste les partitions (donc les dossiers HDFS) que Hive
+0: jdbc:hive2://localhost:10000/default> -- va r??ellement lire, sans ex??cuter la requ??te.
+0: jdbc:hive2://localhost:10000/default> -- =====================================================================
+0: jdbc:hive2://localhost:10000/default> USE ${hivevar:DB};
+No rows affected (0.04 seconds)
+0: jdbc:hive2://localhost:10000/default> -- Docker : la jointure en m??moire (map join) ??choue faute de RAM
+0: jdbc:hive2://localhost:10000/default> -- (MapredLocalTask, code 1). On force une jointure classique.
+0: jdbc:hive2://localhost:10000/default> SET hive.auto.convert.join=false;
+No rows affected (0.003 seconds)
+0: jdbc:hive2://localhost:10000/default> -- emp??che Hive de r??pondre ?? COUNT(*) depuis les statistiques du m??tastore 
+0: jdbc:hive2://localhost:10000/default> SET hive.compute.query.using.stats=false;
+No rows affected (0.002 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> -- (A) Filtre sur les colonnes de partition : 1 seul dossier lu
+0: jdbc:hive2://localhost:10000/default> EXPLAIN DEPENDENCY
+. . . . . . . . . . . . . . . . . . . .> SELECT COUNT(*) FROM raw_application_logs
+. . . . . . . . . . . . . . . . . . . .> WHERE year = '${hivevar:Y}'
+. . . . . . . . . . . . . . . . . . . .>   AND month = '${hivevar:M}'
+. . . . . . . . . . . . . . . . . . . .>   AND day = '${hivevar:D}';
+SELECT COUNT(*) FROM raw_application_logs
+WHERE year = '2026'
+AND month = '01'
+AND day = '15'
+SELECT COUNT(*) FROM raw_application_logs
+WHERE year = '2026'
+AND month = '01'
+AND day = '15'
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora_hadoop@raw_application_logs","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=15"}]} |
++----------------------------------------------------+
+1 row selected (0.091 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> -- (B) M??me jour, mais filtre sur une colonne ordinaire (event_date est
+0: jdbc:hive2://localhost:10000/default> --     DANS le fichier) : Hive doit lire les 90 dossiers pour filtrer
+0: jdbc:hive2://localhost:10000/default> EXPLAIN DEPENDENCY
+. . . . . . . . . . . . . . . . . . . .> SELECT COUNT(*) FROM raw_application_logs
+. . . . . . . . . . . . . . . . . . . .> WHERE event_date = '${hivevar:DAY}';
+SELECT COUNT(*) FROM raw_application_logs
+WHERE event_date = '2026-01-15'
+SELECT COUNT(*) FROM raw_application_logs
+WHERE event_date = '2026-01-15'
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora_hadoop@raw_application_logs","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=01"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=02"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=03"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=04"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=05"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=06"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=07"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=08"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=09"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=10"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=11"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=12"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=13"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=14"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=15"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=16"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=17"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=18"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=19"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=20"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=21"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=22"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=23"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=24"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=25"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=26"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=27"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=28"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=29"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=30"},{"partitionName":"dora_hadoop@raw_application_logs@year=2025/month=12/day=31"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=01"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=02"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=03"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=04"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=05"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=06"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=07"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=08"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=09"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=10"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=11"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=12"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=13"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=14"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=15"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=16"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=17"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=18"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=19"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=20"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=21"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=22"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=23"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=24"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=25"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=26"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=27"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=28"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=29"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=30"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=01/day=31"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=01"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=02"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=03"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=04"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=05"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=06"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=07"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=08"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=09"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=10"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=11"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=12"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=13"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=14"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=15"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=16"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=17"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=18"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=19"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=20"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=21"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=22"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=23"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=24"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=25"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=26"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=27"},{"partitionName":"dora_hadoop@raw_application_logs@year=2026/month=02/day=28"}]} |
++----------------------------------------------------+
+1 row selected (0.103 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> -- Ex??cution r??elle des deux requ??tes : m??me r??sultat, temps tr??s diff??r ent
+0: jdbc:hive2://localhost:10000/default> -- (regarder "Time taken" et le nombre de mappers dans les logs beeline)
+0: jdbc:hive2://localhost:10000/default> SELECT COUNT(*) AS events_partition_filter FROM raw_application_logs
+. . . . . . . . . . . . . . . . . . . .> WHERE year = '${hivevar:Y}'
+. . . . . . . . . . . . . . . . . . . .>   AND month = '${hivevar:M}'
+. . . . . . . . . . . . . . . . . . . .>   AND day = '${hivevar:D}';
+WHERE year = '2026'
+AND month = '01'
+AND day = '15'
+WHERE year = '2026'
+AND month = '01'
+AND day = '15'
++--------------------------+
+| events_partition_filter  |
++--------------------------+
+| 10001                    |
++--------------------------+
+1 row selected (17.223 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> SELECT COUNT(*) AS events_full_scan FROM raw_application_logs
+. . . . . . . . . . . . . . . . . . . .> WHERE event_date = '${hivevar:DAY}';
+WHERE event_date = '2026-01-15'
+WHERE event_date = '2026-01-15'
++-------------------+
+| events_full_scan  |
++-------------------+
+| 10000             |
++-------------------+
+1 row selected (19.351 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> -- (C) M??me comparaison sur la zone processed (Parquet partitionn?? par event_ date)
+0: jdbc:hive2://localhost:10000/default> EXPLAIN DEPENDENCY
+. . . . . . . . . . . . . . . . . . . .> SELECT COUNT(*) FROM events WHERE event_date = '${hivevar:DAY}';
+SELECT COUNT(*) FROM events WHERE event_date = '2026-01-15'
+SELECT COUNT(*) FROM events WHERE event_date = '2026-01-15'
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora_hadoop@events","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora_hadoop@events@event_date=2026-01-15"}]} |
++----------------------------------------------------+
+1 row selected (0.068 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> EXPLAIN DEPENDENCY
+. . . . . . . . . . . . . . . . . . . .> SELECT COUNT(*) FROM events WHERE to_date(event_ts) = '${hivevar:DAY}';
+SELECT COUNT(*) FROM events WHERE to_date(event_ts) = '2026-01-15'
+SELECT COUNT(*) FROM events WHERE to_date(event_ts) = '2026-01-15'
++----------------------------------------------------+
+|                      Explain                       |
++----------------------------------------------------+
+| {"input_tables":[{"tablename":"dora_hadoop@events","tabletype":"EXTERNAL_TABLE"}],"input_partitions":[{"partitionName":"dora_hadoop@events@event_date=2025-12-01"},{"partitionName":"dora_hadoop@events@event_date=2025-12-02"},{"partitionName":"dora_hadoop@events@event_date=2025-12-03"},{"partitionName":"dora_hadoop@events@event_date=2025-12-04"},{"partitionName":"dora_hadoop@events@event_date=2025-12-05"},{"partitionName":"dora_hadoop@events@event_date=2025-12-06"},{"partitionName":"dora_hadoop@events@event_date=2025-12-07"},{"partitionName":"dora_hadoop@events@event_date=2025-12-08"},{"partitionName":"dora_hadoop@events@event_date=2025-12-09"},{"partitionName":"dora_hadoop@events@event_date=2025-12-10"},{"partitionName":"dora_hadoop@events@event_date=2025-12-11"},{"partitionName":"dora_hadoop@events@event_date=2025-12-12"},{"partitionName":"dora_hadoop@events@event_date=2025-12-13"},{"partitionName":"dora_hadoop@events@event_date=2025-12-14"},{"partitionName":"dora_hadoop@events@event_date=2025-12-15"},{"partitionName":"dora_hadoop@events@event_date=2025-12-16"},{"partitionName":"dora_hadoop@events@event_date=2025-12-17"},{"partitionName":"dora_hadoop@events@event_date=2025-12-18"},{"partitionName":"dora_hadoop@events@event_date=2025-12-19"},{"partitionName":"dora_hadoop@events@event_date=2025-12-20"},{"partitionName":"dora_hadoop@events@event_date=2025-12-21"},{"partitionName":"dora_hadoop@events@event_date=2025-12-22"},{"partitionName":"dora_hadoop@events@event_date=2025-12-23"},{"partitionName":"dora_hadoop@events@event_date=2025-12-24"},{"partitionName":"dora_hadoop@events@event_date=2025-12-25"},{"partitionName":"dora_hadoop@events@event_date=2025-12-26"},{"partitionName":"dora_hadoop@events@event_date=2025-12-27"},{"partitionName":"dora_hadoop@events@event_date=2025-12-28"},{"partitionName":"dora_hadoop@events@event_date=2025-12-29"},{"partitionName":"dora_hadoop@events@event_date=2025-12-30"},{"partitionName":"dora_hadoop@events@event_date=2025-12-31"},{"partitionName":"dora_hadoop@events@event_date=2026-01-01"},{"partitionName":"dora_hadoop@events@event_date=2026-01-02"},{"partitionName":"dora_hadoop@events@event_date=2026-01-03"},{"partitionName":"dora_hadoop@events@event_date=2026-01-04"},{"partitionName":"dora_hadoop@events@event_date=2026-01-05"},{"partitionName":"dora_hadoop@events@event_date=2026-01-06"},{"partitionName":"dora_hadoop@events@event_date=2026-01-07"},{"partitionName":"dora_hadoop@events@event_date=2026-01-08"},{"partitionName":"dora_hadoop@events@event_date=2026-01-09"},{"partitionName":"dora_hadoop@events@event_date=2026-01-10"},{"partitionName":"dora_hadoop@events@event_date=2026-01-11"},{"partitionName":"dora_hadoop@events@event_date=2026-01-12"},{"partitionName":"dora_hadoop@events@event_date=2026-01-13"},{"partitionName":"dora_hadoop@events@event_date=2026-01-14"},{"partitionName":"dora_hadoop@events@event_date=2026-01-15"},{"partitionName":"dora_hadoop@events@event_date=2026-01-16"},{"partitionName":"dora_hadoop@events@event_date=2026-01-17"},{"partitionName":"dora_hadoop@events@event_date=2026-01-18"},{"partitionName":"dora_hadoop@events@event_date=2026-01-19"},{"partitionName":"dora_hadoop@events@event_date=2026-01-20"},{"partitionName":"dora_hadoop@events@event_date=2026-01-21"},{"partitionName":"dora_hadoop@events@event_date=2026-01-22"},{"partitionName":"dora_hadoop@events@event_date=2026-01-23"},{"partitionName":"dora_hadoop@events@event_date=2026-01-24"},{"partitionName":"dora_hadoop@events@event_date=2026-01-25"},{"partitionName":"dora_hadoop@events@event_date=2026-01-26"},{"partitionName":"dora_hadoop@events@event_date=2026-01-27"},{"partitionName":"dora_hadoop@events@event_date=2026-01-28"},{"partitionName":"dora_hadoop@events@event_date=2026-01-29"},{"partitionName":"dora_hadoop@events@event_date=2026-01-30"},{"partitionName":"dora_hadoop@events@event_date=2026-01-31"},{"partitionName":"dora_hadoop@events@event_date=2026-02-01"},{"partitionName":"dora_hadoop@events@event_date=2026-02-02"},{"partitionName":"dora_hadoop@events@event_date=2026-02-03"},{"partitionName":"dora_hadoop@events@event_date=2026-02-04"},{"partitionName":"dora_hadoop@events@event_date=2026-02-05"},{"partitionName":"dora_hadoop@events@event_date=2026-02-06"},{"partitionName":"dora_hadoop@events@event_date=2026-02-07"},{"partitionName":"dora_hadoop@events@event_date=2026-02-08"},{"partitionName":"dora_hadoop@events@event_date=2026-02-09"},{"partitionName":"dora_hadoop@events@event_date=2026-02-10"},{"partitionName":"dora_hadoop@events@event_date=2026-02-11"},{"partitionName":"dora_hadoop@events@event_date=2026-02-12"},{"partitionName":"dora_hadoop@events@event_date=2026-02-13"},{"partitionName":"dora_hadoop@events@event_date=2026-02-14"},{"partitionName":"dora_hadoop@events@event_date=2026-02-15"},{"partitionName":"dora_hadoop@events@event_date=2026-02-16"},{"partitionName":"dora_hadoop@events@event_date=2026-02-17"},{"partitionName":"dora_hadoop@events@event_date=2026-02-18"},{"partitionName":"dora_hadoop@events@event_date=2026-02-19"},{"partitionName":"dora_hadoop@events@event_date=2026-02-20"},{"partitionName":"dora_hadoop@events@event_date=2026-02-21"},{"partitionName":"dora_hadoop@events@event_date=2026-02-22"},{"partitionName":"dora_hadoop@events@event_date=2026-02-23"},{"partitionName":"dora_hadoop@events@event_date=2026-02-24"},{"partitionName":"dora_hadoop@events@event_date=2026-02-25"},{"partitionName":"dora_hadoop@events@event_date=2026-02-26"},{"partitionName":"dora_hadoop@events@event_date=2026-02-27"},{"partitionName":"dora_hadoop@events@event_date=2026-02-28"}]} |
++----------------------------------------------------+
+1 row selected (0.102 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> -- (D) Preuve que les partitions Hive pointent sur les dossiers HDFS
+0: jdbc:hive2://localhost:10000/default> SHOW PARTITIONS raw_application_logs PARTITION (year='${hivevar:Y}', month='${h ivevar:M}');
++----------------------------+
+|         partition          |
++----------------------------+
+| year=2026/month=01/day=06  |
+| year=2026/month=01/day=01  |
+| year=2026/month=01/day=04  |
+| year=2026/month=01/day=30  |
+| year=2026/month=01/day=02  |
+| year=2026/month=01/day=13  |
+| year=2026/month=01/day=19  |
+| year=2026/month=01/day=17  |
+| year=2026/month=01/day=22  |
+| year=2026/month=01/day=20  |
+| year=2026/month=01/day=05  |
+| year=2026/month=01/day=28  |
+| year=2026/month=01/day=24  |
+| year=2026/month=01/day=26  |
+| year=2026/month=01/day=15  |
+| year=2026/month=01/day=31  |
+| year=2026/month=01/day=14  |
+| year=2026/month=01/day=08  |
+| year=2026/month=01/day=10  |
+| year=2026/month=01/day=03  |
+| year=2026/month=01/day=21  |
+| year=2026/month=01/day=09  |
+| year=2026/month=01/day=07  |
+| year=2026/month=01/day=11  |
+| year=2026/month=01/day=16  |
+| year=2026/month=01/day=23  |
+| year=2026/month=01/day=25  |
+| year=2026/month=01/day=29  |
+| year=2026/month=01/day=27  |
+| year=2026/month=01/day=12  |
+| year=2026/month=01/day=18  |
++----------------------------+
+31 rows selected (0.047 seconds)
+0: jdbc:hive2://localhost:10000/default> DESCRIBE FORMATTED raw_application_logs
+. . . . . . . . . . . . . . . . . . . .>   PARTITION (year = '${hivevar:Y}', month = '${hivevar:M}', day = '${hivevar:D} ');
+PARTITION (year = '2026', month = '01', day = '15')
+PARTITION (year = '2026', month = '01', day = '15')
++-----------------------------------+----------------------------------------------------+-----------------------+
+|             col_name              |                     data_type                      |        comment        |
++-----------------------------------+----------------------------------------------------+-----------------------+
+| event_id                          | string                                             |                       |
+| event_ts                          | string                                             |                       |
+| event_date                        | string                                             |                       |
+| event_hour                        | int                                                |                       |
+| app_id                            | string                                             |                       |
+| team_id                           | string                                             |                       |
+| service_name                      | string                                             |                       |
+| environment                       | string                                             |                       |
+| region                            | string                                             |                       |
+| endpoint                          | string                                             |                       |
+| event_type                        | string                                             |                       |
+| severity                          | string                                             |                       |
+| status_code                       | int                                                |                       |
+| response_time_ms                  | int                                                |                       |
+| bytes_in                          | bigint                                             |                       |
+| bytes_out                         | bigint                                             |                       |
+| request_id                        | string                                             |                       |
+| trace_id                          | string                                             |                       |
+| session_id                        | string                                             |                       |
+| user_type                         | string                                             |                       |
+| channel                           | string                                             |                       |
+| dependency                        | string                                             |                       |
+| deployment_id                     | string                                             |                       |
+| build_version                     | string                                             |                       |
+| host                              | string                                             |                       |
+| pod_name                          | string                                             |                       |
+| retry_count                       | int                                                |                       |
+| error_code                        | string                                             |                       |
+| is_sla_breach                     | boolean                                            |                       |
+| message                           | string                                             |                       |
+|                                   | NULL                                               | NULL                  |
+| # Partition Information           | NULL                                               | NULL                  |
+| # col_name                        | data_type                                          | comment               |
+| year                              | string                                             |                       |
+| month                             | string                                             |                       |
+| day                               | string                                             |                       |
+|                                   | NULL                                               | NULL                  |
+| # Detailed Partition Information  | NULL                                               | NULL                  |
+| Partition Value:                  | [2026, 01, 15]                                     | NULL                  |
+| Database:                         | dora_hadoop                                        | NULL                  |
+| Table:                            | raw_application_logs                               | NULL                  |
+| CreateTime:                       | Wed Dec 09 22:35:10 UTC 2026                       | NULL                  |
+| LastAccessTime:                   | UNKNOWN                                            | NULL                  |
+| Location:                         | hdfs://localhost:9000/user/hadoop/datalake/raw/application_logs/year=2026/month=01/day=15 | NULL                  |
+| Partition Parameters:             | NULL                                               | NULL                  |
+|                                   | numFiles                                           | 1                     |
+|                                   | totalSize                                          | 3421160               |
+|                                   | transient_lastDdlTime                              | 1796855710            |
+|                                   | NULL                                               | NULL                  |
+| # Storage Information             | NULL                                               | NULL                  |
+| SerDe Library:                    | org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe | NULL                  |
+| InputFormat:                      | org.apache.hadoop.mapred.TextInputFormat           | NULL                  |
+| OutputFormat:                     | org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat | NULL                  |
+| Compressed:                       | No                                                 | NULL                  |
+| Num Buckets:                      | -1                                                 | NULL                  |
+| Bucket Columns:                   | []                                                 | NULL                  |
+| Sort Columns:                     | []                                                 | NULL                  |
+| Storage Desc Params:              | NULL                                               | NULL                  |
+|                                   | field.delim                                        | ,                     |
+|                                   | serialization.format                               | ,                     |
++-----------------------------------+----------------------------------------------------+-----------------------+
+60 rows selected (0.075 seconds)
+0: jdbc:hive2://localhost:10000/default> DESCRIBE FORMATTED events PARTITION (event_date = '${hivevar:DAY}');
++-----------------------------------+----------------------------------------------------+-----------------------+
+|             col_name              |                     data_type                      |        comment        |
++-----------------------------------+----------------------------------------------------+-----------------------+
+| event_id                          | string                                             |                       |
+| request_id                        | string                                             |                       |
+| trace_id                          | string                                             |                       |
+| session_id                        | string                                             |                       |
+| event_ts                          | timestamp                                          |                       |
+| event_hour                        | int                                                |                       |
+| app_id                            | string                                             |                       |
+| app_name                          | string                                             |                       |
+| criticality                       | string                                             |                       |
+| tier                              | string                                             |                       |
+| runtime                           | string                                             |                       |
+| team_id                           | string                                             |                       |
+| team_name                         | string                                             |                       |
+| team_domain                       | string                                             |                       |
+| service_name                      | string                                             |                       |
+| endpoint                          | string                                             |                       |
+| service_audience                  | string                                             |                       |
+| environment                       | string                                             |                       |
+| region                            | string                                             |                       |
+| event_type                        | string                                             |                       |
+| dependency                        | string                                             |                       |
+| deployment_id                     | string                                             |                       |
+| build_version                     | string                                             |                       |
+| deploy_strategy                   | string                                             |                       |
+| deployed_at                       | timestamp                                          |                       |
+| host                              | string                                             |                       |
+| pod_name                          | string                                             |                       |
+| user_type                         | string                                             |                       |
+| channel                           | string                                             |                       |
+| status_code                       | int                                                |                       |
+| status_class                      | string                                             |                       |
+| is_server_error                   | boolean                                            |                       |
+| is_client_error                   | boolean                                            |                       |
+| response_time_ms                  | int                                                |                       |
+| sla_ms                            | int                                                |                       |
+| latency_ratio                     | double                                             |                       |
+| is_sla_breach                     | boolean                                            |                       |
+| is_sla_breach_source              | boolean                                            |                       |
+| availability_target               | double                                             |                       |
+| bytes_in                          | bigint                                             |                       |
+| bytes_out                         | bigint                                             |                       |
+| retry_count                       | int                                                |                       |
+| severity                          | string                                             |                       |
+| error_code                        | string                                             |                       |
+| message                           | string                                             |                       |
+| dq_warnings                       | string                                             |                       |
+| source_file                       | string                                             |                       |
+| run_id                            | string                                             |                       |
+| ingestion_ts                      | timestamp                                          |                       |
+|                                   | NULL                                               | NULL                  |
+| # Partition Information           | NULL                                               | NULL                  |
+| # col_name                        | data_type                                          | comment               |
+| event_date                        | string                                             |                       |
+|                                   | NULL                                               | NULL                  |
+| # Detailed Partition Information  | NULL                                               | NULL                  |
+| Partition Value:                  | [2026-01-15]                                       | NULL                  |
+| Database:                         | dora_hadoop                                        | NULL                  |
+| Table:                            | events                                             | NULL                  |
+| CreateTime:                       | Wed Dec 09 22:35:10 UTC 2026                       | NULL                  |
+| LastAccessTime:                   | UNKNOWN                                            | NULL                  |
+| Location:                         | hdfs://localhost:9000/user/hadoop/datalake/processed/events/event_date=2026-01-15 | NULL                  |
+| Partition Parameters:             | NULL                                               | NULL                  |
+|                                   | numFiles                                           | 1                     |
+|                                   | totalSize                                          | 920854                |
+|                                   | transient_lastDdlTime                              | 1796855710            |
+|                                   | NULL                                               | NULL                  |
+| # Storage Information             | NULL                                               | NULL                  |
+| SerDe Library:                    | org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe | NULL                  |
+| InputFormat:                      | org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat | NULL                  |
+| OutputFormat:                     | org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat | NULL                  |
+| Compressed:                       | No                                                 | NULL                  |
+| Num Buckets:                      | -1                                                 | NULL                  |
+| Bucket Columns:                   | []                                                 | NULL                  |
+| Sort Columns:                     | []                                                 | NULL                  |
+| Storage Desc Params:              | NULL                                               | NULL                  |
+|                                   | serialization.format                               | 1                     |
++-----------------------------------+----------------------------------------------------+-----------------------+
+76 rows selected (0.05 seconds)
+0: jdbc:hive2://localhost:10000/default> 
+0: jdbc:hive2://localhost:10000/default> Closing: 0: jdbc:hive2://localhost:10000/default;auth=noSasl

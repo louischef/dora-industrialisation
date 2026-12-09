@@ -22,18 +22,19 @@ run_hql() {
     --hivevar DB="${HIVE_DB}" --hivevar BASE="${BASE_PATH}" \
     --hivevar DAY="${day}" --hivevar MONTH="${day:0:7}" \
     --hivevar Y="${day:0:4}" --hivevar M="${day:5:2}" --hivevar D="${day:8:2}" \
-    "$@" -f "${file}"
+    "$@" -f "${file}" < /dev/null
 }
 
 # Exécute une requête et renvoie le résultat brut (sans en-tête ni bordures)
 hive_value() {
-  beeline -u "${HIVE_JDBC}" -n "${HDFS_USER}" --silent=true --showHeader=false \
-    --outputformat=tsv2 -e "$1" 2>/dev/null
+  # < /dev/null : sans cela, beeline peut attendre le terminal indéfiniment
+  timeout "${HIVE_TIMEOUT:-300}" beeline -u "${HIVE_JDBC}" -n "${HDFS_USER}" --silent=true \
+    --showHeader=false --outputformat=tsv2 -e "$1" 2>/dev/null < /dev/null
 }
 
 # Exécute des commandes hbase shell lues sur l'entrée standard (namespace substitué)
 hbase_shell() {
-  sed "s/__NS__/${HBASE_NS}/g" | hbase shell -n 2>&1 | { grep -v -E "^SLF4J|^$" || true; }
+  sed "s/__NS__/${HBASE_NS}/g" | { hbase shell -n 2>&1 || true; } | { grep -v -E "^SLF4J|^$" || true; }
 }
 
 # Ajoute une ligne de contrôle dans audit/hive_checks (table Hive audit_hive_checks)

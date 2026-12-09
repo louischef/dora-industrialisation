@@ -6,6 +6,9 @@
 -- va réellement lire, sans exécuter la requête.
 -- =====================================================================
 USE ${hivevar:DB};
+-- Docker : la jointure en mémoire (map join) échoue faute de RAM
+-- (MapredLocalTask, code 1). On force une jointure classique.
+SET hive.auto.convert.join=false;
 -- empêche Hive de répondre à COUNT(*) depuis les statistiques du métastore
 SET hive.compute.query.using.stats=false;
 

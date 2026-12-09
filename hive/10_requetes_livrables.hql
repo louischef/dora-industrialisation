@@ -5,6 +5,9 @@
 -- on les privilégie pour l'analyse, la table events sert au détail.
 -- =====================================================================
 USE ${hivevar:DB};
+-- Docker : la jointure en mémoire (map join) échoue faute de RAM
+-- (MapredLocalTask, code 1). On force une jointure classique.
+SET hive.auto.convert.join=false;
 
 -- ---------------------------------------------------------------------
 -- Q1. Volume d'événements par jour
@@ -21,9 +24,13 @@ ORDER BY event_date;
 
 -- Q1b : contrôle de cohérence raw / processed pour un jour
 --       (les deux comptes doivent être égaux s'il n'y a pas de rejet)
+--       event_hour IS NOT NULL : écarte la ligne d'en-tête du CSV, que Hive
+--       compte malgré skip.header.line.count dans cette configuration
+--       (constaté dans le conteneur : 10 001 au lieu de 10 000)
 SELECT 'raw' AS zone, COUNT(*) AS events
 FROM raw_application_logs
-WHERE year = '${hivevar:Y}'
+WHERE event_hour IS NOT NULL
+  AND year = '${hivevar:Y}'
   AND month = '${hivevar:M}'
   AND day = '${hivevar:D}'
 UNION ALL
