@@ -88,8 +88,9 @@ Détail dans [04_qualite_audit.md](04_qualite_audit.md). Principe :
 | Pas de UDF Python | tout reste dans le moteur JVM (pas de sérialisation Python) |
 | Nombre de fichiers et volume mesurés après chaque écriture | visibles dans le résumé du run (`outputs`) |
 
-Mesures en local (Spark 3.5.8, 2 cœurs, 1 Go de mémoire driver) : environ
-2 minutes pour 900 000 événements. Répartition par étape dans
+Mesure dans le conteneur du cours (YARN, 1 exécuteur de 768 Mo et 2 cœurs) :
+55 secondes pour 900 000 événements, dont 14,5 s pour l'écriture des
+événements et 11,6 s pour les contrôles qualité. Répartition par étape dans
 `results/last_run_summary.json` (`step_timings_s`).
 
 Taille des fichiers : environ 0,9 Mo par jour avec le jeu Docker

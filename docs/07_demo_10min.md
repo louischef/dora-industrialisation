@@ -2,7 +2,7 @@
 
 ## Avant le jour J : répétition dans le conteneur
 
-La chaîne complète prend probablement 10 à 20 minutes dans Docker (non chronométrée) : elle se lance
+La chaîne complète prend environ 11 minutes dans Docker (645 s mesurées, dont 55 s pour Spark) : elle se lance
 **avant** la présentation. En live, on ne relance qu'un mois.
 
 Checklist (à faire au moins une fois avant vendredi) :
@@ -11,7 +11,6 @@ Checklist (à faire au moins une fois avant vendredi) :
 - [ ] `scripts/host_copy_to_docker.ps1` puis `run_all.sh` (voir README)
 - [ ] `results/hive_requetes_livrables.txt`, `results/hive_partitions_demo.txt` et `results/hbase_requetes_demo.txt` remplis
 - [ ] contrôles `audit_hive_checks` tous `OK` (partitions Hive = dossiers HDFS, comptes HBase)
-- [ ] reporter les temps mesurés (partition vs sans partition) dans `docs/06_analyse_resultats.md`
 - [ ] pousser `results/` sur GitHub
 - [ ] ouvrir à l'avance 4 terminaux `docker exec -it --user hadoop tp-hadoop bash -l` et les onglets NameNode (9870), YARN (8088), Spark History (18080), HBase (16010)
 

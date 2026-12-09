@@ -111,6 +111,20 @@ Sur `raw_application_logs`, compter le 15 janvier :
 - avec `WHERE year='2026' AND month='01' AND day='15'` : 1 dossier lu ;
 - avec `WHERE event_date='2026-01-15'` : 90 dossiers lus pour le même résultat.
 
-`EXPLAIN DEPENDENCY` le montre sans exécuter la requête (liste des partitions
-en entrée). Le temps mesuré sous beeline est à reporter ici après la
-répétition dans le conteneur : `results/hive_partitions_demo.txt`.
+`EXPLAIN DEPENDENCY` le montre sans exécuter la requête : la liste des
+partitions en entrée contient 1 partition dans le premier cas, 90 dans le
+second. Même chose sur `events` : `WHERE event_date = ...` lit 1 partition,
+`WHERE to_date(event_ts) = ...` en lit 90.
+
+Temps mesurés dans le conteneur : 16,8 s avec le filtre de partition,
+18,9 s sans. L'écart est faible parce que, sur Hive avec MapReduce, le
+lancement du job (une quinzaine de secondes) domine et que chaque fichier ne
+fait que 3,4 Mo. Le gain réel est le volume lu : 3,4 Mo au lieu de 294 Mo. Sur
+le jeu du cluster (5 fois plus de données par jour) ou sur un an de données,
+l'écart de temps deviendrait proportionnel au nombre de dossiers lus.
+
+Point relevé pendant les tests : ce Hive compte la ligne d'en-tête du CSV
+malgré `skip.header.line.count` (10 001 lignes au lieu de 10 000 pour un
+jour). Les requêtes sur la zone raw filtrent donc `event_hour IS NOT NULL`
+(l'en-tête donne `NULL` une fois converti en entier). La zone processed n'a
+pas ce problème, puisque Spark lit l'en-tête correctement.

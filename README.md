@@ -134,12 +134,11 @@ spark-submit --master local[2] --py-files dora_pipeline.zip jobs/dora_pipeline_j
 python3 tests/validate_hql_with_spark.py /chemin/absolu/datalake
 ```
 
-État de validation : le pipeline Spark, les règles de rejet, le quality gate,
-le retraitement idempotent d'un mois et tous les scripts HQL ont été exécutés
-en local (Spark 3.5.8, même version que le conteneur). Les scripts shell, le
-chargement HBase (ImportTsv) et l'exécution sous beeline (Hive 4, moteur
-MapReduce) sont à valider dans le conteneur : voir `docs/07_demo_10min.md`,
-section « Répétition ».
+État de validation : la chaîne complète a été exécutée de bout en bout dans
+le conteneur du cours, depuis un clone neuf du dépôt : `run_all.sh` termine en
+environ 11 minutes (dont 55 s pour Spark sur YARN), tous les contrôles à `OK`.
+Les règles de rejet et le quality gate sont prouvés par le jeu de test
+ci-dessus.
 
 ## Documentation
 

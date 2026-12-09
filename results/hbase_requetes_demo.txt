@@ -5,54 +5,54 @@ hbase:004:0>
 hbase:005:0> # --- Cas 1 : retrouver un incident par son identifiant (get = 1 lecture)
 hbase:006:0> get 'dora_hadoop:incidents', 'INC-20260214-13-payment-api-ERROR_BURST'
 COLUMN  CELL
- d:app_id timestamp=2026-12-09T23:08:11.019, value=payment-api
- d:event_count timestamp=2026-12-09T23:08:11.019, value=19
- d:impacted_event_count timestamp=2026-12-09T23:08:11.019, value=5
- d:incident_type timestamp=2026-12-09T23:08:11.019, value=ERROR_BURST
- d:metric_value timestamp=2026-12-09T23:08:11.019, value=0.2632
- d:severity timestamp=2026-12-09T23:08:11.019, value=CRITICAL
- d:status timestamp=2026-12-09T23:08:11.019, value=OPEN
- d:team_id timestamp=2026-12-09T23:08:11.019, value=team_payments
- d:threshold timestamp=2026-12-09T23:08:11.019, value=0.25
- d:window_end timestamp=2026-12-09T23:08:11.019, value=2026-02-14 14:00:00
- d:window_start timestamp=2026-12-09T23:08:11.019, value=2026-02-14 13:00:00
- l:detection_rule timestamp=2026-12-09T23:08:11.019, value=taux 5xx >= 0.25 sur 1h, prod, >= 15 evenements
- l:events_hdfs_path timestamp=2026-12-09T23:08:11.019, value=/user/hadoop/datalake/processed/events/event_date=2026-02-14
- l:hive_partition timestamp=2026-12-09T23:08:11.019, value=incidents/event_month=2026-02
- l:run_id timestamp=2026-12-09T23:08:11.019, value=run_20261209T223404Z
- l:sample_request_ids timestamp=2026-12-09T23:08:11.019, value=req-20260214-00004896,req-20260214-00006380,req-20260214-00006921,req-20260214-00007540,req-20260214-00007699
+ d:app_id timestamp=2026-12-09T23:21:52.896, value=payment-api
+ d:event_count timestamp=2026-12-09T23:21:52.896, value=19
+ d:impacted_event_count timestamp=2026-12-09T23:21:52.896, value=5
+ d:incident_type timestamp=2026-12-09T23:21:52.896, value=ERROR_BURST
+ d:metric_value timestamp=2026-12-09T23:21:52.896, value=0.2632
+ d:severity timestamp=2026-12-09T23:21:52.896, value=CRITICAL
+ d:status timestamp=2026-12-09T23:21:52.896, value=OPEN
+ d:team_id timestamp=2026-12-09T23:21:52.896, value=team_payments
+ d:threshold timestamp=2026-12-09T23:21:52.896, value=0.25
+ d:window_end timestamp=2026-12-09T23:21:52.896, value=2026-02-14 14:00:00
+ d:window_start timestamp=2026-12-09T23:21:52.896, value=2026-02-14 13:00:00
+ l:detection_rule timestamp=2026-12-09T23:21:52.896, value=taux 5xx >= 0.25 sur 1h, prod, >= 15 evenements
+ l:events_hdfs_path timestamp=2026-12-09T23:21:52.896, value=/user/hadoop/datalake/processed/events/event_date=2026-02-14
+ l:hive_partition timestamp=2026-12-09T23:21:52.896, value=incidents/event_month=2026-02
+ l:run_id timestamp=2026-12-09T23:21:52.896, value=run_20261209T232011Z
+ l:sample_request_ids timestamp=2026-12-09T23:21:52.896, value=req-20260214-00004896,req-20260214-00006380,req-20260214-00006921,req-20260214-00007540,req-20260214-00007699
 1 row(s)
-Took 0.2352 seconds
+Took 0.2336 seconds
 hbase:007:0> 
 hbase:008:0> # --- Cas 1 bis : incidents d'une journée (la clé commence par la date)
 hbase:009:0> scan 'dora_hadoop:incidents', { ROWPREFIXFILTER => 'INC-20260222', COLUMNS => ['d:incident_type', 'd:severity', 'd:app_id', 'd:metric_value'] }
 ROW  COLUMN+CELL
- INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=multi
- INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=DEPENDENCY_OUTAGE
- INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=6.0
- INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MAJOR
- INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=mobile-backend
- INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=SLA_DEGRADATION
- INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=0.5789
- INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MINOR
- INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=multi
- INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=DEPENDENCY_OUTAGE
- INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=6.0
- INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MAJOR
- INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=multi
- INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=DEPENDENCY_OUTAGE
- INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=6.0
- INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MAJOR
- INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=metrics-api
- INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=SLA_DEGRADATION
- INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=0.6071
- INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MINOR
- INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:08:11.019, value=multi
- INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:08:11.019, value=DEPENDENCY_OUTAGE
- INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:08:11.019, value=6.0
- INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:08:11.019, value=MAJOR
+ INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=multi
+ INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=DEPENDENCY_OUTAGE
+ INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=6.0
+ INC-20260222-02-dep_kafka-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MAJOR
+ INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=mobile-backend
+ INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=SLA_DEGRADATION
+ INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=0.5789
+ INC-20260222-02-mobile-backend-SLA_DEGRADATION column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MINOR
+ INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=multi
+ INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=DEPENDENCY_OUTAGE
+ INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=6.0
+ INC-20260222-09-dep_none-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MAJOR
+ INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=multi
+ INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=DEPENDENCY_OUTAGE
+ INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=6.0
+ INC-20260222-13-dep_partner_api-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MAJOR
+ INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=metrics-api
+ INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=SLA_DEGRADATION
+ INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=0.6071
+ INC-20260222-13-metrics-api-SLA_DEGRADATION column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MINOR
+ INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:app_id, timestamp=2026-12-09T23:21:52.896, value=multi
+ INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:incident_type, timestamp=2026-12-09T23:21:52.896, value=DEPENDENCY_OUTAGE
+ INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:metric_value, timestamp=2026-12-09T23:21:52.896, value=6.0
+ INC-20260222-19-dep_postgres-DEPENDENCY_OUTAGE column=d:severity, timestamp=2026-12-09T23:21:52.896, value=MAJOR
 6 row(s)
-Took 0.0230 seconds
+Took 0.0206 seconds
 hbase:010:0> 
 hbase:011:0> # --- Cas 2 : dernier statut connu d'une application
 hbase:012:0> get 'dora_hadoop:app_status', 'payment-api'
@@ -96,140 +96,140 @@ COLUMN  CELL
  s:server_error_rate timestamp=2026-02-23T23:59:59, value=0.0978
  s:server_error_rate timestamp=2026-02-22T23:59:59, value=0.0774
 1 row(s)
-Took 0.0137 seconds
+Took 0.0133 seconds
 hbase:015:0> 
 hbase:016:0> # --- Cas 3 : événements d'une application sur une période courte
 hbase:017:0> #     (de 06:00 à 06:59 le 28/02 : la plage de clés est contiguë)
 hbase:018:0> scan 'dora_hadoop:app_events', { STARTROW => 'payment-api#2026022806', STOPROW => 'payment-api#2026022807', COLUMNS => ['e:status_code', 'e:severity', 'e:response_time_ms', 'e:error_code'] }
 ROW  COLUMN+CELL
- payment-api#20260228060428#req-20260228-00000551 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=883
- payment-api#20260228060428#req-20260228-00000551 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=ERROR
- payment-api#20260228060428#req-20260228-00000551 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=502
- payment-api#20260228060453#req-20260228-00000466 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=264
- payment-api#20260228060453#req-20260228-00000466 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228060453#req-20260228-00000466 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=200
- payment-api#20260228060652#req-20260228-00005049 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=1065
- payment-api#20260228060652#req-20260228-00005049 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=ERROR
- payment-api#20260228060652#req-20260228-00005049 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=500
- payment-api#20260228060712#req-20260228-00004864 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=394
- payment-api#20260228060712#req-20260228-00004864 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=ERROR
- payment-api#20260228060712#req-20260228-00004864 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=503
- payment-api#20260228061034#req-20260228-00005817 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=295
- payment-api#20260228061034#req-20260228-00005817 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228061034#req-20260228-00005817 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=201
- payment-api#20260228062121#req-20260228-00001453 column=e:error_code, timestamp=2026-12-09T23:08:33.147, value=TIMEOUT
- payment-api#20260228062121#req-20260228-00001453 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=163
- payment-api#20260228062121#req-20260228-00001453 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=WARN
- payment-api#20260228062121#req-20260228-00001453 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=400
- payment-api#20260228062810#req-20260228-00002391 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=251
- payment-api#20260228062810#req-20260228-00002391 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228062810#req-20260228-00002391 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=200
- payment-api#20260228062914#req-20260228-00009763 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=338
- payment-api#20260228062914#req-20260228-00009763 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228062914#req-20260228-00009763 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=200
- payment-api#20260228063218#req-20260228-00008289 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=286
- payment-api#20260228063218#req-20260228-00008289 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228063218#req-20260228-00008289 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=200
- payment-api#20260228063845#req-20260228-00007222 column=e:error_code, timestamp=2026-12-09T23:08:33.147, value=TIMEOUT
- payment-api#20260228063845#req-20260228-00007222 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=414
- payment-api#20260228063845#req-20260228-00007222 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=WARN
- payment-api#20260228063845#req-20260228-00007222 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=400
- payment-api#20260228065341#req-20260228-00002145 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=258
- payment-api#20260228065341#req-20260228-00002145 column=e:severity, timestamp=2026-12-09T23:08:33.147, value=INFO
- payment-api#20260228065341#req-20260228-00002145 column=e:status_code, timestamp=2026-12-09T23:08:33.147, value=200
+ payment-api#20260228060428#req-20260228-00000551 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=883
+ payment-api#20260228060428#req-20260228-00000551 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=ERROR
+ payment-api#20260228060428#req-20260228-00000551 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=502
+ payment-api#20260228060453#req-20260228-00000466 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=264
+ payment-api#20260228060453#req-20260228-00000466 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228060453#req-20260228-00000466 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=200
+ payment-api#20260228060652#req-20260228-00005049 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=1065
+ payment-api#20260228060652#req-20260228-00005049 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=ERROR
+ payment-api#20260228060652#req-20260228-00005049 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=500
+ payment-api#20260228060712#req-20260228-00004864 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=394
+ payment-api#20260228060712#req-20260228-00004864 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=ERROR
+ payment-api#20260228060712#req-20260228-00004864 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=503
+ payment-api#20260228061034#req-20260228-00005817 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=295
+ payment-api#20260228061034#req-20260228-00005817 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228061034#req-20260228-00005817 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=201
+ payment-api#20260228062121#req-20260228-00001453 column=e:error_code, timestamp=2026-12-09T23:22:14.703, value=TIMEOUT
+ payment-api#20260228062121#req-20260228-00001453 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=163
+ payment-api#20260228062121#req-20260228-00001453 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=WARN
+ payment-api#20260228062121#req-20260228-00001453 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=400
+ payment-api#20260228062810#req-20260228-00002391 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=251
+ payment-api#20260228062810#req-20260228-00002391 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228062810#req-20260228-00002391 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=200
+ payment-api#20260228062914#req-20260228-00009763 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=338
+ payment-api#20260228062914#req-20260228-00009763 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228062914#req-20260228-00009763 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=200
+ payment-api#20260228063218#req-20260228-00008289 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=286
+ payment-api#20260228063218#req-20260228-00008289 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228063218#req-20260228-00008289 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=200
+ payment-api#20260228063845#req-20260228-00007222 column=e:error_code, timestamp=2026-12-09T23:22:14.703, value=TIMEOUT
+ payment-api#20260228063845#req-20260228-00007222 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=414
+ payment-api#20260228063845#req-20260228-00007222 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=WARN
+ payment-api#20260228063845#req-20260228-00007222 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=400
+ payment-api#20260228065341#req-20260228-00002145 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=258
+ payment-api#20260228065341#req-20260228-00002145 column=e:severity, timestamp=2026-12-09T23:22:14.703, value=INFO
+ payment-api#20260228065341#req-20260228-00002145 column=e:status_code, timestamp=2026-12-09T23:22:14.703, value=200
 11 row(s)
-Took 0.0246 seconds
+Took 0.0225 seconds
 hbase:019:0> 
 hbase:020:0> # --- Cas 4 : retrouver une requête par request_id
 hbase:021:0> #     RowKey = 2 derniers chiffres du request_id + '#' + request_id
 hbase:022:0> get 'dora_hadoop:request_index', '61#req-20260228-00002061'
 COLUMN  CELL
- r:app_events_rowkey timestamp=2026-12-09T23:08:44.317, value=payment-api#20260228222324#req-20260228-00002061
- r:app_id timestamp=2026-12-09T23:08:44.317, value=payment-api
- r:event_date timestamp=2026-12-09T23:08:44.317, value=2026-02-28
- r:event_ts timestamp=2026-12-09T23:08:44.317, value=2026-02-28 22:23:24
- r:hdfs_partition timestamp=2026-12-09T23:08:44.317, value=/user/hadoop/datalake/processed/events/event_date=2026-02-28
- r:response_time_ms timestamp=2026-12-09T23:08:44.317, value=1440
- r:severity timestamp=2026-12-09T23:08:44.317, value=ERROR
- r:status_code timestamp=2026-12-09T23:08:44.317, value=502
+ r:app_events_rowkey timestamp=2026-12-09T23:22:25.747, value=payment-api#20260228222324#req-20260228-00002061
+ r:app_id timestamp=2026-12-09T23:22:25.747, value=payment-api
+ r:event_date timestamp=2026-12-09T23:22:25.747, value=2026-02-28
+ r:event_ts timestamp=2026-12-09T23:22:25.747, value=2026-02-28 22:23:24
+ r:hdfs_partition timestamp=2026-12-09T23:22:25.747, value=/user/hadoop/datalake/processed/events/event_date=2026-02-28
+ r:response_time_ms timestamp=2026-12-09T23:22:25.747, value=1440
+ r:severity timestamp=2026-12-09T23:22:25.747, value=ERROR
+ r:status_code timestamp=2026-12-09T23:22:25.747, value=502
 1 row(s)
-Took 0.0126 seconds
+Took 0.0125 seconds
 hbase:023:0> #     puis l'événement complet grâce au pointeur r:app_events_rowkey
 hbase:024:0> get 'dora_hadoop:app_events', 'payment-api#20260228222324#req-20260228-00002061'
 COLUMN  CELL
- e:build_version timestamp=2026-12-09T23:08:33.147, value=v2.0.4
- e:dependency timestamp=2026-12-09T23:08:33.147, value=none
- e:endpoint timestamp=2026-12-09T23:08:33.147, value=/checkout
- e:error_code timestamp=2026-12-09T23:08:33.147, value=TIMEOUT
- e:event_id timestamp=2026-12-09T23:08:33.147, value=1af124d2-a862-4126-9cf8-6f8f0900cf24
- e:event_ts timestamp=2026-12-09T23:08:33.147, value=2026-02-28 22:23:24
- e:is_sla_breach timestamp=2026-12-09T23:08:33.147, value=true
- e:pod_name timestamp=2026-12-09T23:08:33.147, value=pod-payment-api-12
- e:request_id timestamp=2026-12-09T23:08:33.147, value=req-20260228-00002061
- e:response_time_ms timestamp=2026-12-09T23:08:33.147, value=1440
- e:severity timestamp=2026-12-09T23:08:33.147, value=ERROR
- e:sla_ms timestamp=2026-12-09T23:08:33.147, value=250
- e:status_code timestamp=2026-12-09T23:08:33.147, value=502
- l:hdfs_partition timestamp=2026-12-09T23:08:33.147, value=/user/hadoop/datalake/processed/events/event_date=2026-02-28
- l:trace_id timestamp=2026-12-09T23:08:33.147, value=trace-662241
+ e:build_version timestamp=2026-12-09T23:22:14.703, value=v2.0.4
+ e:dependency timestamp=2026-12-09T23:22:14.703, value=none
+ e:endpoint timestamp=2026-12-09T23:22:14.703, value=/checkout
+ e:error_code timestamp=2026-12-09T23:22:14.703, value=TIMEOUT
+ e:event_id timestamp=2026-12-09T23:22:14.703, value=1af124d2-a862-4126-9cf8-6f8f0900cf24
+ e:event_ts timestamp=2026-12-09T23:22:14.703, value=2026-02-28 22:23:24
+ e:is_sla_breach timestamp=2026-12-09T23:22:14.703, value=true
+ e:pod_name timestamp=2026-12-09T23:22:14.703, value=pod-payment-api-12
+ e:request_id timestamp=2026-12-09T23:22:14.703, value=req-20260228-00002061
+ e:response_time_ms timestamp=2026-12-09T23:22:14.703, value=1440
+ e:severity timestamp=2026-12-09T23:22:14.703, value=ERROR
+ e:sla_ms timestamp=2026-12-09T23:22:14.703, value=250
+ e:status_code timestamp=2026-12-09T23:22:14.703, value=502
+ l:hdfs_partition timestamp=2026-12-09T23:22:14.703, value=/user/hadoop/datalake/processed/events/event_date=2026-02-28
+ l:trace_id timestamp=2026-12-09T23:22:14.703, value=trace-662241
 1 row(s)
-Took 0.0059 seconds
+Took 0.0061 seconds
 hbase:025:0> 
 hbase:026:0> # --- Cas 5 : dépassements SLA les plus récents d'une application
 hbase:027:0> #     scan inversé (du plus récent au plus ancien) + filtre sur la colonne
 hbase:028:0> scan 'dora_hadoop:app_events', { STARTROW => 'payment-api#20260228~', STOPROW => 'payment-api#20260227', REVERSED => true, LIMIT => 10, COLUMNS => ['e:event_ts', 'e:response_time_ms', 'e:sla_ms', 'e:is_sla_breach'], FILTER => "SingleColumnValueFilter('e', 'is_sla_breach', =, 'binary:true', true, true)" }
 ROW  COLUMN+CELL
- payment-api#20260228234417#req-20260228-00003738 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:44:17
- payment-api#20260228234417#req-20260228-00003738 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228234417#req-20260228-00003738 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=424
- payment-api#20260228234417#req-20260228-00003738 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228233526#req-20260228-00001063 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:35:26
- payment-api#20260228233526#req-20260228-00001063 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228233526#req-20260228-00001063 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=1295
- payment-api#20260228233526#req-20260228-00001063 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228233058#req-20260228-00003542 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:30:58
- payment-api#20260228233058#req-20260228-00003542 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228233058#req-20260228-00003542 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=320
- payment-api#20260228233058#req-20260228-00003542 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228232035#req-20260228-00005953 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:20:35
- payment-api#20260228232035#req-20260228-00005953 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228232035#req-20260228-00005953 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=253
- payment-api#20260228232035#req-20260228-00005953 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228231335#req-20260228-00003489 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:13:35
- payment-api#20260228231335#req-20260228-00003489 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228231335#req-20260228-00003489 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=572
- payment-api#20260228231335#req-20260228-00003489 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228230601#req-20260228-00008113 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:06:01
- payment-api#20260228230601#req-20260228-00008113 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228230601#req-20260228-00008113 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=459
- payment-api#20260228230601#req-20260228-00008113 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228230103#req-20260228-00007739 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 23:01:03
- payment-api#20260228230103#req-20260228-00007739 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228230103#req-20260228-00007739 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=268
- payment-api#20260228230103#req-20260228-00007739 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228223823#req-20260228-00000598 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 22:38:23
- payment-api#20260228223823#req-20260228-00000598 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228223823#req-20260228-00000598 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=327
- payment-api#20260228223823#req-20260228-00000598 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228222324#req-20260228-00002061 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 22:23:24
- payment-api#20260228222324#req-20260228-00002061 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228222324#req-20260228-00002061 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=1440
- payment-api#20260228222324#req-20260228-00002061 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
- payment-api#20260228221003#req-20260228-00006910 column=e:event_ts, timestamp=2026-12-09T23:08:33.147, value=2026-02-28 22:10:03
- payment-api#20260228221003#req-20260228-00006910 column=e:is_sla_breach, timestamp=2026-12-09T23:08:33.147, value=true
- payment-api#20260228221003#req-20260228-00006910 column=e:response_time_ms, timestamp=2026-12-09T23:08:33.147, value=689
- payment-api#20260228221003#req-20260228-00006910 column=e:sla_ms, timestamp=2026-12-09T23:08:33.147, value=250
+ payment-api#20260228234417#req-20260228-00003738 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:44:17
+ payment-api#20260228234417#req-20260228-00003738 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228234417#req-20260228-00003738 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=424
+ payment-api#20260228234417#req-20260228-00003738 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228233526#req-20260228-00001063 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:35:26
+ payment-api#20260228233526#req-20260228-00001063 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228233526#req-20260228-00001063 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=1295
+ payment-api#20260228233526#req-20260228-00001063 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228233058#req-20260228-00003542 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:30:58
+ payment-api#20260228233058#req-20260228-00003542 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228233058#req-20260228-00003542 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=320
+ payment-api#20260228233058#req-20260228-00003542 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228232035#req-20260228-00005953 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:20:35
+ payment-api#20260228232035#req-20260228-00005953 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228232035#req-20260228-00005953 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=253
+ payment-api#20260228232035#req-20260228-00005953 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228231335#req-20260228-00003489 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:13:35
+ payment-api#20260228231335#req-20260228-00003489 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228231335#req-20260228-00003489 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=572
+ payment-api#20260228231335#req-20260228-00003489 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228230601#req-20260228-00008113 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:06:01
+ payment-api#20260228230601#req-20260228-00008113 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228230601#req-20260228-00008113 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=459
+ payment-api#20260228230601#req-20260228-00008113 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228230103#req-20260228-00007739 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 23:01:03
+ payment-api#20260228230103#req-20260228-00007739 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228230103#req-20260228-00007739 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=268
+ payment-api#20260228230103#req-20260228-00007739 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228223823#req-20260228-00000598 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 22:38:23
+ payment-api#20260228223823#req-20260228-00000598 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228223823#req-20260228-00000598 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=327
+ payment-api#20260228223823#req-20260228-00000598 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228222324#req-20260228-00002061 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 22:23:24
+ payment-api#20260228222324#req-20260228-00002061 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228222324#req-20260228-00002061 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=1440
+ payment-api#20260228222324#req-20260228-00002061 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
+ payment-api#20260228221003#req-20260228-00006910 column=e:event_ts, timestamp=2026-12-09T23:22:14.703, value=2026-02-28 22:10:03
+ payment-api#20260228221003#req-20260228-00006910 column=e:is_sla_breach, timestamp=2026-12-09T23:22:14.703, value=true
+ payment-api#20260228221003#req-20260228-00006910 column=e:response_time_ms, timestamp=2026-12-09T23:22:14.703, value=689
+ payment-api#20260228221003#req-20260228-00006910 column=e:sla_ms, timestamp=2026-12-09T23:22:14.703, value=250
 10 row(s)
-Took 0.0265 seconds
+Took 0.0182 seconds
 hbase:029:0> 
 hbase:030:0> # --- Volumétrie : HBase ne contient qu'une petite partie des données
 hbase:031:0> count 'dora_hadoop:incidents'
 334 row(s)
-Took 0.0146 seconds
+Took 0.0131 seconds
 => 334
 hbase:032:0> count 'dora_hadoop:app_status'
 12 row(s)
-Took 0.0022 seconds
+Took 0.0023 seconds
 => 12
 hbase:033:0> count 'dora_hadoop:app_events', INTERVAL => 5000
 Current count: 5000, row: crm-sync#20260228164325#req-20260228-00003620
@@ -237,7 +237,7 @@ Current count: 10000, row: identity-portal#20260228030105#req-20260228-00005202
 Current count: 15000, row: notification-api#20260227221535#req-20260227-00009467
 Current count: 20000, row: ticketing-api#20260227093824#req-20260227-00007258
 20427 row(s)
-Took 0.1452 seconds
+Took 0.1368 seconds
 => 20427
 hbase:034:0> count 'dora_hadoop:request_index', INTERVAL => 5000
 Current count: 5000, row: 24#req-20260226-00001724
@@ -245,6 +245,6 @@ Current count: 10000, row: 49#req-20260223-00007449
 Current count: 15000, row: 73#req-20260228-00003673
 Current count: 20000, row: 97#req-20260228-00005597
 20427 row(s)
-Took 0.0682 seconds
+Took 0.0683 seconds
 => 20427
 hbase:035:0> 

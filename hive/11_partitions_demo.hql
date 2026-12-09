@@ -27,13 +27,16 @@ WHERE event_date = '${hivevar:DAY}';
 
 -- Exécution réelle des deux requêtes : même résultat, temps très différent
 -- (regarder "Time taken" et le nombre de mappers dans les logs beeline)
+-- event_hour IS NOT NULL écarte la ligne d'en-tête (comptée par Hive ici)
 SELECT COUNT(*) AS events_partition_filter FROM raw_application_logs
-WHERE year = '${hivevar:Y}'
+WHERE event_hour IS NOT NULL
+  AND year = '${hivevar:Y}'
   AND month = '${hivevar:M}'
   AND day = '${hivevar:D}';
 
 SELECT COUNT(*) AS events_full_scan FROM raw_application_logs
-WHERE event_date = '${hivevar:DAY}';
+WHERE event_hour IS NOT NULL
+  AND event_date = '${hivevar:DAY}';
 
 -- (C) Même comparaison sur la zone processed (Parquet partitionné par event_date)
 EXPLAIN DEPENDENCY
