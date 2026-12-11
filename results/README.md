@@ -16,3 +16,7 @@ Après `scripts/run_all.sh` dans le conteneur, ce dossier reçoit aussi :
 | `hbase_requetes_demo.txt` | sortie des accès HBase |
 
 Récupération depuis l'hôte : `docker cp tp-hadoop:/opt/dora/results ./results`
+
+Run sur la gateway du cluster : mêmes fichiers, rapatriés dans `results/gateway/`
+par `scripts/host_fetch_from_gateway.ps1` (ou `.sh`), avec les logs
+(`results/gateway/logs/`) si `-WithLogs` / `--with-logs`.

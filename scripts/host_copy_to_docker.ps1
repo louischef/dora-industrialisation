@@ -1,4 +1,4 @@
-# A lancer sous Windows (PowerShell), depuis la racine du projet.
+﻿# A lancer sous Windows (PowerShell), depuis la racine du projet.
 # Copie le projet et le datalake/ fourni dans le conteneur du cours.
 param(
   [string]$Datalake = "..\big-data\tp\08-dora-industrialisation\datalake",

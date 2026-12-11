@@ -14,11 +14,21 @@ Checklist (à faire au moins une fois avant vendredi) :
 - [ ] pousser `results/` sur GitHub
 - [ ] ouvrir à l'avance 4 terminaux `docker exec -it --user hadoop tp-hadoop bash -l` et les onglets NameNode (9870), YARN (8088), Spark History (18080), HBase (16010)
 
+Variante gateway du cluster (mode `gateway`, voir README) :
+
+- [ ] `ssh -i ~/.ssh/m2-hadoop-student nom.prenom@<ip_gateway>` fonctionne, `whoami` correct
+- [ ] `scripts/host_copy_to_gateway.ps1 -Gateway <ip_gateway> -User nom.prenom -Run`, puis suivre `~/dora/logs/run_all.log`
+- [ ] `scripts/host_fetch_from_gateway.ps1 ... -WithLogs` : sorties dans `results/gateway/`
+- [ ] ouvrir 4 terminaux SSH (`cd ~/dora`) et les onglets `http://<ip_gateway>:` 9870, 8088, 18080, 16010
+- [ ] le jour J, lancer le run complet tôt : la file YARN `students` est partagée par toute la promo
+
 En cas de problème :
 
 | Symptôme | Action |
 |---|---|
-| Spark manque de mémoire sur YARN | `SPARK_MASTER=local[2] scripts/02_run_spark.sh` |
+| Spark manque de mémoire sur YARN (Docker) | `SPARK_MASTER=local[2] scripts/02_run_spark.sh` |
+| Gateway : application YARN bloquée en `ACCEPTED` | la file `students` est pleine : attendre, ou réduire (`SPARK_SUBMIT_OPTS="--queue students --num-executors 1 --executor-cores 1 --executor-memory 1536m --driver-memory 1g"`) ; ne pas passer en `local[2]` sur la gateway partagée |
+| Gateway : quota HDFS dépassé | `hdfs dfs -count -q -h /user/$USER`, vider la corbeille (`hdfs dfs -expunge`) |
 | ImportTsv échoue | le script bascule seul en mode `put` (3 000 lignes par table) ; forcer avec `HBASE_LOAD_MODE=shell` |
 | HiveServer2 lent à démarrer | attendre que le port 10000 réponde (`00_check_env.sh`) |
 | Fichiers `.sh` en CRLF (Windows) | `host_copy_to_docker.ps1` les convertit ; sinon `sed -i 's/\r$//' scripts/*.sh` |

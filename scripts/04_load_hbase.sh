@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Crée les tables HBase et les charge depuis processed/hbase_staging (TSV écrits par Spark).
-# Mode par défaut : ImportTsv (MapReduce, exécuté en local dans le conteneur).
+# Mode par défaut : ImportTsv (MapReduce local dans Docker, sur YARN depuis la
+# gateway du cluster : voir IMPORTTSV_OPTS dans conf/).
 # Si ImportTsv échoue : HBASE_LOAD_MODE=shell génère des 'put' (lent, limité).
 source "$(dirname "$0")/common.sh"
 HBASE_LOAD_MODE="${HBASE_LOAD_MODE:-importtsv}"
@@ -12,8 +13,9 @@ hbase_shell < "${PROJECT_DIR}/hbase/01_create_tables.hbase" | tee "${LOG_DIR}/hb
 
 load_importtsv() {
   local table="$1" staging="$2" columns="$3"
+  # shellcheck disable=SC2086
   hbase org.apache.hadoop.hbase.mapreduce.ImportTsv \
-    -Dmapreduce.framework.name=local \
+    ${IMPORTTSV_OPTS} \
     -Dimporttsv.columns="${columns}" \
     -Dimporttsv.skip.empty.columns=true \
     "${HBASE_NS}:${table}" "${DEFAULT_FS}${staging}" \

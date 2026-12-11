@@ -47,8 +47,10 @@ flowchart LR
 ## Structure du dépôt
 
 ```text
-conf/dora.env            paramètres (utilisateur, chemins, base Hive, ressources Spark)
-scripts/                 orchestration : 00 à 05 + run_all.sh, copie vers Docker
+conf/dora.env            paramètres communs (utilisateur, chemins, base Hive, ressources Spark)
+conf/docker.env          profil Docker (conteneur tp-hadoop)
+conf/gateway.env         profil gateway (cluster du cours : file YARN, limites, mode cluster)
+scripts/                 orchestration : 00 à 05 + run_all.sh, copie vers Docker ou la gateway
 spark/jobs/              point d'entrée spark-submit
 spark/src/dora_pipeline/ code du pipeline (schemas, io, quality, transforms,
                          metrics, incidents, hbase_export, audit, config)
@@ -59,7 +61,28 @@ docs/                    architecture, choix techniques, qualité, HBase, analys
 results/                 sorties de référence (résumé d'exécution, requêtes)
 ```
 
-## Lancer le projet sur Docker (conteneur du cours `tp-hadoop`)
+## Deux modes d'exécution
+
+Les mêmes scripts tournent dans les deux environnements du cours. Le mode est
+choisi par `DORA_TARGET` (`conf/dora.env`) ; par défaut il est détecté tout
+seul : `docker` si le compte est `hadoop`, `gateway` sinon.
+
+| | Mode `docker` | Mode `gateway` |
+|---|---|---|
+| Où | conteneur `tp-hadoop` du TP 01 | cluster du cours, via `ssh nom.prenom@<ip_gateway>` |
+| Compte HDFS | `hadoop` | `nom.prenom` (quota 5 Go, réplication 3 comprise) |
+| Data Lake | `/user/hadoop/datalake` | `/user/nom.prenom/datalake` |
+| Hive / HBase | `dora_hadoop` | `dora_nom_prenom` |
+| Spark | YARN, `--deploy-mode client`, 1 exécuteur de 768 Mo | YARN, `--deploy-mode cluster`, file `students`, 3 exécuteurs de 1 vcore / 1536 Mo |
+| ImportTsv (HBase) | MapReduce local | vrai job MapReduce sur YARN |
+| Profil | `conf/docker.env` | `conf/gateway.env` |
+
+Sur la gateway, le driver Spark tourne dans YARN (mode cluster) comme demandé
+dans les TP 04 et 05, pour ne pas charger la machine partagée par la promo. Un
+conteneur YARN du cluster ne peut pas dépasser 2 Go et 1 vcore : les ressources
+de `conf/gateway.env` respectent cette limite (1536 Mo + 384 Mo d'overhead).
+
+## Mode 1 : Docker (conteneur du cours `tp-hadoop`)
 
 Prérequis : le conteneur du TP 01 démarré (`docker compose up -d` dans
 `big-data/tp/01-big-data-hadoop`) et le dépôt de l'enseignant cloné à côté de
@@ -101,22 +124,79 @@ docker cp tp-hadoop:/opt/dora/results ./results
 | `scripts/04_load_hbase.sh` | crée les tables HBase et les charge (ImportTsv) |
 | `scripts/05_run_queries.sh` | exécute les requêtes Hive livrées et les accès HBase, sorties dans `results/` |
 
-## Lancer sur le cluster
+## Mode 2 : gateway Hadoop du cours
 
-Mêmes scripts, depuis le nœud d'accès, après avoir déposé le jeu de données du
-cluster en local :
+Prérequis : la clé SSH du cours (`~/.ssh/m2-hadoop-student`, créée et déclarée
+au TP 01) et l'IP de la gateway donnée par l'enseignant. Vérifier l'accès :
+`ssh -i ~/.ssh/m2-hadoop-student nom.prenom@<ip_gateway>` puis `whoami`.
 
-```bash
-LOCAL_DATALAKE=~/datalake \
-SPARK_SUBMIT_OPTS="--num-executors 4 --executor-memory 2g --executor-cores 2" \
-SHUFFLE_PARTITIONS=48 \
-scripts/run_all.sh
+**1. Copier le projet et les données sur la gateway** (depuis la racine du dépôt,
+sur votre machine). Le projet va dans `~/dora`, le datalake dans `~/datalake` ;
+les fins de ligne Windows sont converties.
+
+```powershell
+# Windows PowerShell
+.\scripts\host_copy_to_gateway.ps1 -Gateway <ip_gateway> -User nom.prenom
 ```
 
-`HDFS_USER`, `BASE_PATH`, `HIVE_DB`, `HBASE_NS` et `HIVE_JDBC` se règlent de la
-même façon (voir `conf/dora.env`). La base Hive et le namespace HBase portent le
-nom du compte (`dora_<compte>`) pour ne pas entrer en collision avec les autres
-groupes.
+```bash
+# Linux / macOS
+scripts/host_copy_to_gateway.sh nom.prenom@<ip_gateway>
+```
+
+Ajouter `-Run` (PowerShell) ou `--run` en 3e argument (bash) pour lancer la
+chaîne dans la foulée. `-SkipDatalake` / `--skip-datalake` ne renvoie que le code
+(utile après une correction : les données restent sur la gateway).
+
+**2. Lancer toute la chaîne sur la gateway**, en arrière-plan pour qu'une
+coupure SSH ne l'arrête pas :
+
+```bash
+ssh -i ~/.ssh/m2-hadoop-student nom.prenom@<ip_gateway>
+cd ~/dora && nohup scripts/run_all.sh > logs/run_all.log 2>&1 &
+tail -f logs/run_all.log
+```
+
+Les `source /etc/profile.d/{hadoop,spark,hive,hbase}.sh` des TP sont faits par
+`conf/gateway.env`. `00_check_env.sh` affiche le quota HDFS du compte. Le job
+Spark se suit dans le ResourceManager (`http://<ip_gateway>:8088`) puis le
+Spark History Server (`:18080`) ; la sortie du driver est rapatriée dans
+`logs/spark_*.log` avec `yarn logs`.
+
+**3. Récupérer les sorties** dans `results/gateway/` (les sorties Docker restent
+dans `results/`) :
+
+```powershell
+.\scripts\host_fetch_from_gateway.ps1 -Gateway <ip_gateway> -User nom.prenom -WithLogs
+```
+
+```bash
+scripts/host_fetch_from_gateway.sh nom.prenom@<ip_gateway> --with-logs
+```
+
+Variantes :
+
+- jeu de données du cluster déjà déposé dans HDFS par l'enseignant : le lire
+  directement, sans copie locale :
+  `SOURCE_HDFS_DATALAKE=/chemin/hdfs/datalake scripts/run_all.sh`
+  (et `-SkipDatalake` à l'étape 1) ;
+- seuil de volume de l'énoncé pour le cluster (50 000 événements par jour) :
+  `scripts/run_all.sh --min-events-per-day 50000` (les arguments de `run_all.sh`
+  sont transmis au job Spark). À ne pas utiliser avec le jeu Docker
+  (10 000 par jour) : le quality gate serait KO ;
+- forcer un mode : `DORA_TARGET=gateway` ou `DORA_TARGET=docker` ;
+- tout se règle par variable d'environnement (`HDFS_USER`, `BASE_PATH`,
+  `HIVE_DB`, `HBASE_NS`, `HIVE_JDBC`, `SPARK_SUBMIT_OPTS`, `YARN_QUEUE`...),
+  voir `conf/dora.env` et `conf/gateway.env`.
+
+La base Hive et le namespace HBase portent le nom du compte (`dora_<compte>`)
+pour ne pas entrer en collision avec les autres groupes.
+
+Nettoyage sur le cluster (la zone `raw` est en lecture seule) :
+
+```bash
+hdfs dfs -chmod -R u+w /user/$USER/datalake/raw && hdfs dfs -rm -r -skipTrash /user/$USER/datalake
+```
 
 ## Tests hors cluster
 
@@ -138,7 +218,8 @@ python3 tests/validate_hql_with_spark.py /chemin/absolu/datalake
 le conteneur du cours, depuis un clone neuf du dépôt : `run_all.sh` termine en
 environ 11 minutes (dont 55 s pour Spark sur YARN), tous les contrôles à `OK`.
 Les règles de rejet et le quality gate sont prouvés par le jeu de test
-ci-dessus.
+ci-dessus. Les sorties d'un run sur la gateway sont rangées à part, dans
+`results/gateway/`.
 
 ## Documentation
 
