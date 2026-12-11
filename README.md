@@ -7,7 +7,7 @@ Chaîne Big Data complète sur les logs applicatifs d'une institution financièr
 indicateurs, détection d'incidents) → **Hive** (tables externes et requêtes
 analytiques) → **HBase** (accès rapides par clé).
 
-Groupe : _NOM 1_, _NOM 2_, _NOM 3_ (I2-APP-BDML4)
+Groupe : _Jules GRALL_, _Nadine KBAIER_, _Louis LAURENT_ (I2-APP-BDML4)
 
 ```mermaid
 flowchart LR
