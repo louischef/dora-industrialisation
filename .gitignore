@@ -8,3 +8,6 @@ derby.log
 datalake/
 .idea/
 .vscode/
+
+# copies de conflit OneDrive
+*-DESKTOP-*
